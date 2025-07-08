@@ -1,0 +1,26 @@
+[Unit]
+Description=Redis TLS Service
+After=network.target
+
+[Service]
+Type=forking
+User=redis
+Group=redis
+RuntimeDirectory=redis
+ExecStartPre=/usr/local/bin/redis-cert-setup.sh
+ExecStart=/usr/local/bin/redis/server/redis-server /etc/redis/redis.conf
+ExecReload=/bin/kill -USR2 $MAINPID
+TimeoutStopSec=0
+Restart=always
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/redis
+ReadOnlyPaths=/etc/ssl/redis
+
+[Install]
+WantedBy=multi-user.target
