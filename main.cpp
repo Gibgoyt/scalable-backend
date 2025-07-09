@@ -9,7 +9,7 @@
 #include <sstream>
 #include <fstream>
 #include <atomic>
-#include "true_event_driven_curl.hpp"
+#include "async_http_client.hpp"
 
 using namespace sw::redis;
 using json = nlohmann::json;
@@ -117,9 +117,9 @@ int main() {
             .passphrase = ""  // No passphrase as per gen_certs.sh
         });
         
-        // Set up TRUE event-driven curl integration 
+        // Set up async HTTP client integration 
         auto* loop = uWS::Loop::get();
-        auto curl_integration = std::make_unique<TrueEventDrivenCurl>(loop);
+        auto curl_integration = std::make_unique<AsyncHttpClient>(loop);
         curl_integration->start();
 
         // Root endpoint - Hello World
@@ -321,7 +321,7 @@ int main() {
             res->end(response.dump());
         });
 
-        // HTTP Client test endpoint - demonstrates curl_multi_socket_action()
+        // HTTP Client test endpoint - demonstrates async HTTP client
         app.get("/api/client", [&curl_integration](auto *res, auto *req) {
             (void)req; // Suppress unused parameter warning
             
@@ -333,7 +333,7 @@ int main() {
                 connection_state->store(true);
             });
             
-            // Test external API call using curl_multi_socket_action()
+            // Test external API call using async HTTP client
             curl_integration->get("https://jsonplaceholder.typicode.com/posts/1", 
                 [res, connection_state](const std::string& response, long http_code, bool success, const std::string& error) {
                     std::cout << "📥 Callback received: success=" << success 
@@ -354,7 +354,7 @@ int main() {
                                 {"success", true},
                                 {"http_code", http_code},
                                 {"external_api", "jsonplaceholder.typicode.com"},
-                                {"integration_type", "uWebSockets + TRUE event-driven libcurl"},
+                                {"integration_type", "uWebSockets + AsyncHttpClient"},
                                 {"data", external_data}
                             };
                         } catch (const json::parse_error& e) {
@@ -432,7 +432,7 @@ int main() {
                                             {"success", true},
                                             {"http_code", http_code},
                                             {"external_api", "jsonplaceholder.typicode.com/posts"},
-                                            {"integration_type", "uWebSockets + TRUE event-driven libcurl"},
+                                            {"integration_type", "uWebSockets + AsyncHttpClient"},
                                             {"echo_response", external_data}
                                         };
                                     } catch (const json::parse_error& e) {
@@ -544,7 +544,7 @@ int main() {
                 std::cout << "  POST /api/client/echo - HTTP client POST test" << std::endl;
                 std::cout << "🔒 Using Redis TLS connection on port 6379" << std::endl;
                 std::cout << "🔐 Using SSL certificates from ./ssl/" << std::endl;
-                std::cout << "🌐 Using TRUE event-driven libcurl integration" << std::endl;
+                std::cout << "🌐 Using AsyncHttpClient integration" << std::endl;
             } else {
                 std::cout << "❌ Failed to listen on port 8443" << std::endl;
             }

@@ -42,7 +42,7 @@ struct SocketInfo {
         : sockfd(fd), easy_handle(easy), action(act), in_epoll(false) {}
 };
 
-class TrueEventDrivenCurl {
+class AsyncHttpClient {
 private:
     CURLM* multi_handle;
     int epoll_fd;
@@ -60,8 +60,8 @@ private:
     std::mutex request_mutex;
     
 public:
-    TrueEventDrivenCurl(uWS::Loop* loop = nullptr);
-    ~TrueEventDrivenCurl();
+    AsyncHttpClient(uWS::Loop* loop = nullptr);
+    ~AsyncHttpClient();
     
     void start();
     void stop();
@@ -108,7 +108,7 @@ private:
 
 // Implementation
 
-TrueEventDrivenCurl::TrueEventDrivenCurl(uWS::Loop* loop) : uws_loop(loop) {
+AsyncHttpClient::AsyncHttpClient(uWS::Loop* loop) : uws_loop(loop) {
     // Initialize file descriptors
     epoll_fd = -1;
     timer_fd = -1;
@@ -120,7 +120,7 @@ TrueEventDrivenCurl::TrueEventDrivenCurl(uWS::Loop* loop) : uws_loop(loop) {
         uws_loop = uWS::Loop::get();
     }
     
-    std::print("🔧 Creating TRUE event-driven curl client...\n");
+    std::print("🔧 Creating async HTTP client...\n");
     
     // Initialize libcurl
     curl_global_init(CURL_GLOBAL_ALL);
@@ -170,10 +170,10 @@ TrueEventDrivenCurl::TrueEventDrivenCurl(uWS::Loop* loop) : uws_loop(loop) {
     }
     
     setup_callbacks();
-    std::print("✅ TRUE event-driven curl client initialized\n");
+    std::print("✅ Async HTTP client initialized\n");
 }
 
-TrueEventDrivenCurl::~TrueEventDrivenCurl() {
+AsyncHttpClient::~AsyncHttpClient() {
     stop();
     
     // Cleanup resources
@@ -189,7 +189,7 @@ TrueEventDrivenCurl::~TrueEventDrivenCurl() {
     curl_global_cleanup();
 }
 
-void TrueEventDrivenCurl::setup_callbacks() {
+void AsyncHttpClient::setup_callbacks() {
     // Set socket callback - libcurl tells us which sockets to monitor
     curl_multi_setopt(multi_handle, CURLMOPT_SOCKETFUNCTION, socket_callback);
     curl_multi_setopt(multi_handle, CURLMOPT_SOCKETDATA, this);
@@ -204,7 +204,7 @@ void TrueEventDrivenCurl::setup_callbacks() {
     curl_multi_setopt(multi_handle, CURLMOPT_PIPELINING, CURLPIPE_MULTIPLEX);
 }
 
-void TrueEventDrivenCurl::start() {
+void AsyncHttpClient::start() {
     if (running.load()) return;
     
     running.store(true);
@@ -212,10 +212,10 @@ void TrueEventDrivenCurl::start() {
         this->event_loop();
     });
     
-    std::print("✅ TRUE event-driven curl client started\n");
+    std::print("✅ Async HTTP client started\n");
 }
 
-void TrueEventDrivenCurl::stop() {
+void AsyncHttpClient::stop() {
     if (!running.load()) return;
     
     running.store(false);
@@ -230,13 +230,13 @@ void TrueEventDrivenCurl::stop() {
         worker_thread.join();
     }
     
-    std::print("✅ TRUE event-driven curl client stopped\n");
+    std::print("✅ Async HTTP client stopped\n");
 }
 
-void TrueEventDrivenCurl::event_loop() {
+void AsyncHttpClient::event_loop() {
     struct epoll_event events[64];
     
-    std::print("🔄 TRUE event-driven loop started\n");
+    std::print("🔄 Async HTTP event loop started\n");
     
     while (running.load()) {
         // TRUE event-driven: wait for actual events, no polling
@@ -273,12 +273,12 @@ void TrueEventDrivenCurl::event_loop() {
         check_completed_transfers();
     }
     
-    std::print("🔄 TRUE event-driven loop exiting\n");
+    std::print("🔄 Async HTTP event loop exiting\n");
 }
 
-int TrueEventDrivenCurl::socket_callback(CURL* easy, curl_socket_t s, int what,
+int AsyncHttpClient::socket_callback(CURL* easy, curl_socket_t s, int what,
                                         void* userp, void* socketp) {
-    TrueEventDrivenCurl* client = static_cast<TrueEventDrivenCurl*>(userp);
+    AsyncHttpClient* client = static_cast<AsyncHttpClient*>(userp);
     SocketInfo* socket_info = static_cast<SocketInfo*>(socketp);
     
     std::print("🔧 Socket callback: fd={} what={}\n", s, what);
@@ -331,8 +331,8 @@ int TrueEventDrivenCurl::socket_callback(CURL* easy, curl_socket_t s, int what,
     return 0;
 }
 
-int TrueEventDrivenCurl::timer_callback(CURLM*, long timeout_ms, void* userp) {
-    TrueEventDrivenCurl* client = static_cast<TrueEventDrivenCurl*>(userp);
+int AsyncHttpClient::timer_callback(CURLM*, long timeout_ms, void* userp) {
+    AsyncHttpClient* client = static_cast<AsyncHttpClient*>(userp);
     
     std::print("⏰ Timer callback: timeout_ms={}\n", timeout_ms);
     
@@ -354,7 +354,7 @@ int TrueEventDrivenCurl::timer_callback(CURLM*, long timeout_ms, void* userp) {
     return 0;
 }
 
-void TrueEventDrivenCurl::handle_timer_event() {
+void AsyncHttpClient::handle_timer_event() {
     // Clear timer
     uint64_t exp;
     while (read(timer_fd, &exp, sizeof(exp)) > 0) {}
@@ -365,7 +365,7 @@ void TrueEventDrivenCurl::handle_timer_event() {
     std::print("⏰ Timer processed, running_handles={}\n", running_handles);
 }
 
-void TrueEventDrivenCurl::handle_socket_event(curl_socket_t sockfd, int epoll_events) {
+void AsyncHttpClient::handle_socket_event(curl_socket_t sockfd, int epoll_events) {
     int action = 0;
     if (epoll_events & EPOLLIN) action |= CURL_CSELECT_IN;
     if (epoll_events & EPOLLOUT) action |= CURL_CSELECT_OUT;
@@ -376,7 +376,7 @@ void TrueEventDrivenCurl::handle_socket_event(curl_socket_t sockfd, int epoll_ev
     std::print("🔌 Socket processed, running_handles={}\n", running_handles);
 }
 
-void TrueEventDrivenCurl::check_completed_transfers() {
+void AsyncHttpClient::check_completed_transfers() {
     CURLMsg* msg;
     int msgs_left;
     
@@ -433,7 +433,7 @@ void TrueEventDrivenCurl::check_completed_transfers() {
     }
 }
 
-void TrueEventDrivenCurl::add_request(const std::string& url, 
+void AsyncHttpClient::add_request(const std::string& url, 
                                      const std::string& method,
                                      const std::string& request_body,
                                      const std::string& content_type,
@@ -471,13 +471,13 @@ void TrueEventDrivenCurl::add_request(const std::string& url,
     }
 }
 
-void TrueEventDrivenCurl::get(const std::string& url, 
+void AsyncHttpClient::get(const std::string& url, 
                              std::function<void(const std::string&, long, bool, const std::string&)> callback,
                              int timeout_seconds) {
     add_request(url, "GET", "", "application/json", {}, callback, timeout_seconds);
 }
 
-void TrueEventDrivenCurl::post(const std::string& url,
+void AsyncHttpClient::post(const std::string& url,
                               const std::string& request_body,
                               std::function<void(const std::string&, long, bool, const std::string&)> callback,
                               const std::string& content_type,
@@ -485,7 +485,7 @@ void TrueEventDrivenCurl::post(const std::string& url,
     add_request(url, "POST", request_body, content_type, {}, callback, timeout_seconds);
 }
 
-void TrueEventDrivenCurl::process_pending_requests() {
+void AsyncHttpClient::process_pending_requests() {
     std::queue<std::unique_ptr<HttpRequest>> requests_to_process;
     
     // Move requests to local queue
@@ -515,7 +515,7 @@ void TrueEventDrivenCurl::process_pending_requests() {
         curl_easy_setopt(easy, CURLOPT_FOLLOWLOCATION, 1L);
         curl_easy_setopt(easy, CURLOPT_TIMEOUT, (long)request->timeout_seconds);
         curl_easy_setopt(easy, CURLOPT_CONNECTTIMEOUT, 10L);
-        curl_easy_setopt(easy, CURLOPT_USERAGENT, "TRUE-EventDriven-Curl/1.0");
+        curl_easy_setopt(easy, CURLOPT_USERAGENT, "AsyncHttpClient/1.0");
         
         // Debug options (disabled for cleaner output)
         // curl_easy_setopt(easy, CURLOPT_VERBOSE, 1L);
@@ -594,13 +594,13 @@ void TrueEventDrivenCurl::process_pending_requests() {
     }
 }
 
-size_t TrueEventDrivenCurl::get_active_requests_count() {
+size_t AsyncHttpClient::get_active_requests_count() {
     int running_handles = 0;
     curl_multi_socket_action(multi_handle, CURL_SOCKET_TIMEOUT, 0, &running_handles);
     return running_handles;
 }
 
-size_t TrueEventDrivenCurl::write_callback(void* contents, size_t size, size_t nmemb, void* userp) {
+size_t AsyncHttpClient::write_callback(void* contents, size_t size, size_t nmemb, void* userp) {
     HttpRequest* request = static_cast<HttpRequest*>(userp);
     size_t real_size = size * nmemb;
     
