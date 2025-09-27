@@ -1,0 +1,105 @@
+# binaries
+api
+
+# certs
+**/*.cert
+**/*.key
+**/*.pem
+ssl/
+**/ssl/
+
+# logs
+**/*.sqlog
+*.sqlog
+
+# Claude AI files
+.claude.json
+.claude/
+**/.claude/
+**/.claude.json
+
+# Gemini stuff
+.gemini
+**/.gemini
+
+# SSL/TLS certificates and keys
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Log files
+*.log
+server.log
+debug.log
+
+# Compiled binaries and executables
+*.exe
+*.out
+*.app
+*.dSYM/
+https_redis_api
+a.out
+
+# Build directories and object files
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+build/release/
+build/debug/
+.build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# System and shell files
+.bash_history
+.bash_logout
+.bash_profile
+.bashrc
+.profile
+.gitconfig
+.lesshst
+.wget-hsts
+.rediscli_history
+
+# Cache and temporary directories
+.cache/
+.local/
+.npm/
+tmp/
+temp/
+*.tmp
+
+# Language-specific
+.cargo/
+.rustup/
+node_modules/
+__pycache__/
+*.pyc
+
+# SSH keys (security)
+.ssh/
+
+# Package managers
+*.tar.gz
+*.zip
+*.rar
+
+# Core dumps
+core.*
