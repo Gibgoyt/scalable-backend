@@ -599,6 +599,457 @@ int main() {
             });
         });
 
+        // Status code endpoints
+
+        // 1xx Informational
+        app.get("/100", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 100},
+                {"status_text", "Continue"},
+                {"message", "The initial part of a request has been received and has not yet been rejected by the server."}
+            };
+            res->writeStatus("100 Continue")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/101", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 101},
+                {"status_text", "Switching Protocols"},
+                {"message", "The server understands and is willing to comply with the client's request for a change in the application protocol."}
+            };
+            res->writeStatus("101 Switching Protocols")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/102", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 102},
+                {"status_text", "Processing"},
+                {"message", "The server has received and is processing the request, but no response is available yet."}
+            };
+            res->writeStatus("102 Processing")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        // 2xx Success
+        app.get("/200", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 200},
+                {"status_text", "OK"},
+                {"message", "The request has succeeded."}
+            };
+            res->writeStatus("200 OK")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/201", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 201},
+                {"status_text", "Created"},
+                {"message", "The request has been fulfilled and resulted in a new resource being created."}
+            };
+            res->writeStatus("201 Created")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/202", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 202},
+                {"status_text", "Accepted"},
+                {"message", "The request has been accepted for processing, but the processing has not been completed."}
+            };
+            res->writeStatus("202 Accepted")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/204", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 204},
+                {"status_text", "No Content"},
+                {"message", "The server successfully processed the request, but is not returning any content."}
+            };
+            res->writeStatus("204 No Content")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/206", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 206},
+                {"status_text", "Partial Content"},
+                {"message", "The server is delivering only part of the resource due to a range header sent by the client."}
+            };
+            res->writeStatus("206 Partial Content")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        // 3xx Redirection
+        app.get("/300", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 300},
+                {"status_text", "Multiple Choices"},
+                {"message", "Indicates multiple options for the resource from which the client may choose."}
+            };
+            res->writeStatus("300 Multiple Choices")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/301", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 301},
+                {"status_text", "Moved Permanently"},
+                {"message", "This and all future requests should be directed to the given URI."}
+            };
+            res->writeStatus("301 Moved Permanently")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/302", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 302},
+                {"status_text", "Found"},
+                {"message", "The resource was found, but at a different URI."}
+            };
+            res->writeStatus("302 Found")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/304", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 304},
+                {"status_text", "Not Modified"},
+                {"message", "Indicates that the resource has not been modified since the version specified by the request headers."}
+            };
+            res->writeStatus("304 Not Modified")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/307", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 307},
+                {"status_text", "Temporary Redirect"},
+                {"message", "The request should be repeated with another URI, but future requests should still use the original URI."}
+            };
+            res->writeStatus("307 Temporary Redirect")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/308", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 308},
+                {"status_text", "Permanent Redirect"},
+                {"message", "The request and all future requests should be repeated using another URI."}
+            };
+            res->writeStatus("308 Permanent Redirect")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        // 4xx Client Error
+        app.get("/400", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 400},
+                {"status_text", "Bad Request"},
+                {"message", "The server cannot or will not process the request due to an apparent client error."}
+            };
+            res->writeStatus("400 Bad Request")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/401", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 401},
+                {"status_text", "Unauthorized"},
+                {"message", "Authentication is required and has failed or has not yet been provided."}
+            };
+            res->writeStatus("401 Unauthorized")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/403", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 403},
+                {"status_text", "Forbidden"},
+                {"message", "The request was valid, but the server is refusing action."}
+            };
+            res->writeStatus("403 Forbidden")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/404", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 404},
+                {"status_text", "Not Found"},
+                {"message", "The requested resource could not be found but may be available in the future."}
+            };
+            res->writeStatus("404 Not Found")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/405", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 405},
+                {"status_text", "Method Not Allowed"},
+                {"message", "A request method is not supported for the requested resource."}
+            };
+            res->writeStatus("405 Method Not Allowed")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/406", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 406},
+                {"status_text", "Not Acceptable"},
+                {"message", "The requested resource is capable of generating only content not acceptable according to the Accept headers sent in the request."}
+            };
+            res->writeStatus("406 Not Acceptable")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/408", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 408},
+                {"status_text", "Request Timeout"},
+                {"message", "The server timed out waiting for the request."}
+            };
+            res->writeStatus("408 Request Timeout")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/409", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 409},
+                {"status_text", "Conflict"},
+                {"message", "Indicates that the request could not be processed because of conflict in the request."}
+            };
+            res->writeStatus("409 Conflict")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/410", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 410},
+                {"status_text", "Gone"},
+                {"message", "Indicates that the resource requested is no longer available and will not be available again."}
+            };
+            res->writeStatus("410 Gone")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/413", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 413},
+                {"status_text", "Payload Too Large"},
+                {"message", "The request is larger than the server is willing or able to process."}
+            };
+            res->writeStatus("413 Payload Too Large")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/414", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 414},
+                {"status_text", "URI Too Long"},
+                {"message", "The URI provided was too long for the server to process."}
+            };
+            res->writeStatus("414 URI Too Long")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/415", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 415},
+                {"status_text", "Unsupported Media Type"},
+                {"message", "The request entity has a media type which the server or resource does not support."}
+            };
+            res->writeStatus("415 Unsupported Media Type")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/418", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 418},
+                {"status_text", "I'm a teapot"},
+                {"message", "This code was defined in 1998 as one of the traditional IETF April Fools' jokes."}
+            };
+            res->writeStatus("418 I'm a teapot")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/422", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 422},
+                {"status_text", "Unprocessable Entity"},
+                {"message", "The request was well-formed but was unable to be followed due to semantic errors."}
+            };
+            res->writeStatus("422 Unprocessable Entity")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/429", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 429},
+                {"status_text", "Too Many Requests"},
+                {"message", "The user has sent too many requests in a given amount of time."}
+            };
+            res->writeStatus("429 Too Many Requests")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        // 5xx Server Error
+        app.get("/500", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 500},
+                {"status_text", "Internal Server Error"},
+                {"message", "A generic error message, given when an unexpected condition was encountered."}
+            };
+            res->writeStatus("500 Internal Server Error")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/501", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 501},
+                {"status_text", "Not Implemented"},
+                {"message", "The server either does not recognize the request method, or it lacks the ability to fulfill the request."}
+            };
+            res->writeStatus("501 Not Implemented")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/502", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 502},
+                {"status_text", "Bad Gateway"},
+                {"message", "The server was acting as a gateway or proxy and received an invalid response from the upstream server."}
+            };
+            res->writeStatus("502 Bad Gateway")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/503", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 503},
+                {"status_text", "Service Unavailable"},
+                {"message", "The server is currently unavailable (because it is overloaded or down for maintenance)."}
+            };
+            res->writeStatus("503 Service Unavailable")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/504", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 504},
+                {"status_text", "Gateway Timeout"},
+                {"message", "The server was acting as a gateway or proxy and did not receive a timely response from the upstream server."}
+            };
+            res->writeStatus("504 Gateway Timeout")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/505", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 505},
+                {"status_text", "HTTP Version Not Supported"},
+                {"message", "The server does not support the HTTP protocol version used in the request."}
+            };
+            res->writeStatus("505 HTTP Version Not Supported")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/507", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 507},
+                {"status_text", "Insufficient Storage"},
+                {"message", "The server is unable to store the representation needed to complete the request."}
+            };
+            res->writeStatus("507 Insufficient Storage")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
+        app.get("/511", [](auto *res, auto *req) {
+            (void)req;
+            json response = {
+                {"status_code", 511},
+                {"status_text", "Network Authentication Required"},
+                {"message", "The client needs to authenticate to gain network access."}
+            };
+            res->writeStatus("511 Network Authentication Required")
+               ->writeHeader("Content-Type", "application/json")
+               ->end(response.dump());
+        });
+
 
         // CORS middleware
         app.options("/*", [](auto *res, auto *req) {
@@ -631,12 +1082,20 @@ int main() {
                     "POST /api/test",
                     "GET /api/health",
                     "GET /api/client",
-                    "POST /api/client/echo"
+                    "POST /api/client/echo",
+                    "GET /100", "GET /101", "GET /102",
+                    "GET /200", "GET /201", "GET /202", "GET /204", "GET /206",
+                    "GET /300", "GET /301", "GET /302", "GET /304", "GET /307", "GET /308",
+                    "GET /400", "GET /401", "GET /403", "GET /404", "GET /405", "GET /406",
+                    "GET /408", "GET /409", "GET /410", "GET /413", "GET /414", "GET /415",
+                    "GET /418", "GET /422", "GET /429",
+                    "GET /500", "GET /501", "GET /502", "GET /503", "GET /504", "GET /505",
+                    "GET /507", "GET /511"
                 }}
             };
             
-            res->writeHeader("Content-Type", "application/json")
-               ->writeStatus("404 Not Found")
+            res->writeStatus("404 Not Found")
+               ->writeHeader("Content-Type", "application/json")
                ->end(error_response.dump());
         });
 
